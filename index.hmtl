@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dijital Kartvizit Editörü</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--tx:#14182b;--mu:#5d6480;--bd:#d9dce8;--ac:#e8661a;--in:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131f;--card:#1a1f33;--tx:#eef0fa;--mu:#9aa1c0;--bd:#2d3454;--in:#121628}}
+:root[data-theme="dark"]{--bg:#10131f;--card:#1a1f33;--tx:#eef0fa;--mu:#9aa1c0;--bd:#2d3454;--in:#121628}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:4px 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){.grid{grid-template-columns:1fr 400px}.tabs{display:none}.pane{display:block!important}}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+label{display:block;font-size:12.5px;color:var(--mu);margin:8px 0 3px}
+input[type=text],textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--in);color:var(--tx);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.colors{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.colors div{display:flex;align-items:center;gap:8px;font-size:13px}
+input[type=color]{width:42px;height:34px;border:1px solid var(--bd);border-radius:8px;padding:2px;background:var(--in)}
+.rh{display:flex;align-items:center;gap:8px;font-weight:700}
+.rh input{width:20px;height:20px}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{font-size:13px;color:var(--mu);margin-top:8px;min-height:18px}
+.pv{position:sticky;top:8px;display:flex;justify-content:center}
+iframe{width:100%;max-width:390px;height:720px;border:8px solid #222;border-radius:28px;background:#000}
+.logo-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style></head><body><div class="app">
+<h1>Dijital Kartvizit Editörü</h1>
+<div class="tabs"><button id="t1" class="on" type="button">Düzenle</button><button id="t2" type="button">Önizleme</button></div>
+<div class="grid">
+<div class="pane on" id="p1">
+ <div class="card"><h2>Genel</h2>
+  <div id="g"></div>
+  <label>Logo (üstte görünür, boş bırakılabilir)</label>
+  <div class="logo-t"><input id="logo" type="file" accept="image/*"><button class="btn" id="noLogo" type="button">Logoyu kaldır</button></div>
+ </div>
+ <div class="card"><h2>Renkler</h2><div class="colors" id="cols"></div></div>
+ <div id="rows"></div>
+ <div class="card"><h2>Dışa aktar</h2>
+  <div class="btns"><button class="btn p" id="dl" type="button">HTML indir</button><button class="btn" id="cp" type="button">Kodu kopyala</button><button class="btn" id="show" type="button">Kodu göster</button></div>
+  <div class="msg" id="exMsg"></div>
+  <textarea id="code" readonly style="display:none;min-height:180px;margin-top:8px;font:12px monospace"></textarea></div>
+</div>
+<div class="pane" id="p2"><div class="pv"><iframe id="pv" title="Önizleme"></iframe></div></div>
+</div></div>
+<script>
+var DEF=function(){return{title:"3D Baskı Galerisi – Serhat Yazıcı",name:"3D Baskı Galerisi",sub:"SERHAT YAZICI",logo:"",footer:"3D Baskı Galerisi® · Tüm hakları saklıdır.",vName:"Serhat Yazıcı",vOrg:"3D Baskı Galerisi",
+c:{bg1:"#0051d5",bg2:"#001a53",ac1:"#fe8902",ac2:"#f24f01"},
+rows:[
+{id:"wa",on:1,title:"WhatsApp ile Sipariş",sub:"Hızlı teklif ve iletişim",val:"905434687256",msg:"Merhaba, 3D Baskı Galerisi sayfanızdan ulaşıyorum. Sipariş vermek istiyorum, bilgi alabilir miyim?"},
+{id:"ph",on:1,title:"Hemen Ara",sub:"0543 468 7256",val:"05434687256"},
+{id:"ig",on:1,title:"Instagram",sub:"@3dbaskigalerisi",val:"3dbaskigalerisi"},
+{id:"fb",on:1,title:"Facebook",sub:"3D Baskı Galerisi",val:"https://www.facebook.com/share/1AQA1htqm1/?mibextid=wwXIfr"},
+{id:"web",on:1,title:"Web Sitesi",sub:"3dbaskigalerisi.com",val:"3dbaskigalerisi.com"},
+{id:"mail",on:1,title:"E-posta",sub:"3dbaskigalerisi@gmail.com",val:"3dbaskigalerisi@gmail.com"},
+{id:"iban",on:1,title:"Vakıfbank IBAN - Serhat Yazıcı",sub:"TR79 0001 5001 5800 7315 3997 96",val:"TR790001500158007315399796"}]}};
+var S=DEF();
+var LBL={wa:["WhatsApp","Numara (905xx…)"],ph:["Telefon","Telefon numarası"],ig:["Instagram","Kullanıcı adı"],fb:["Facebook","Sayfa bağlantısı"],web:["Web sitesi","Adres"],mail:["E-posta","E-posta adresi"],iban:["IBAN","IBAN numarası"]};
+var P={
+wa:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.100 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.4z"/>',
+ph:'<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/>',
+ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+fb:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z" fill="currentColor" stroke="none"/>',
+web:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4 7h16M4 17h16"/>',
+mail:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v.4l-9 5.6-9-5.6zM3 9.2l9 5.6 9-5.6v8.3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="currentColor" stroke="none"/>',
+iban:'<path d="M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/>'};
+var FILL={wa:1,ph:1,mail:1,fb:1};
+function ic(id,col,w){var f=FILL[id]?'fill="'+col+'"':'fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';return'<svg viewBox="0 0 24 24" '+f+' style="width:'+w+'px;height:'+w+'px">'+P[id].replace(/currentColor/g,col)+'</svg>'}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function dg(s){return String(s||"").replace(/\D/g,"")}
+function intl(n){var d=dg(n);if(d.charAt(0)==="0")d="90"+d.slice(1);return"+"+d}
+function href(r){var v=(r.val||"").trim();switch(r.id){
+case"wa":return"https://wa.me/"+dg(v)+"?text="+encodeURIComponent(r.msg||"");
+case"ph":return"tel:"+v.replace(/\s/g,"");case"ig":return"https://instagram.com/"+v.replace(/^@/,"");
+case"mail":return"mailto:"+v;case"fb":case"web":return/^https?:\/\//i.test(v)?v:"https://"+v}return"#"}
+var IC={wa:"i-wa",ph:"i-ph",ig:"i-ig",fb:"i-fb",web:"i-web",mail:"i-mail",iban:"i-iban"};
+var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 4l8 8-8 8"/></svg>';
+var COPYI='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/></svg>';
+var CSS="*{box-sizing:border-box}html{background:var(--bg2)}body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background:#000}"
++".top{position:relative;z-index:1;background:#000;padding:env(safe-area-inset-top,0px) 18px 30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.top.nl{padding-bottom:36px}"
++".logo{display:block;width:100%;max-width:444px;height:auto;margin:0 auto}"
++".rest{flex:1;position:relative;margin-top:-36px;padding-top:36px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background-color:var(--bg2);background-repeat:no-repeat;background-image:linear-gradient(180deg,#000 0,var(--bg1) 132px,var(--bg1) 190px,var(--bg2) 670px)}"
++".wrap{max-width:480px;margin:0 auto;padding:24px 18px 0}"
++"h1{font-family:Montserrat,Manrope,sans-serif;font-weight:700;font-size:24px;line-height:30px;letter-spacing:.04em;text-align:center;margin:0}"
++".sub{text-align:center;font-size:12px;line-height:16px;letter-spacing:.16em;padding-left:.16em;margin:11px 0 0}"
++".bar{width:44px;height:2px;border-radius:1px;background:var(--ac2);margin:14px auto 22px}"
++".icons{display:flex;justify-content:center;gap:12px;margin-bottom:26px}"
++".icons a,.icons button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}"
++".icons svg{width:18px;height:18px}.list{display:grid;gap:13px}"
++".row{display:flex;align-items:center;gap:14px;height:69px;padding:0 15px 0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(3,15,63,.2)}"
++".row.main{background:linear-gradient(135deg,var(--ac1),var(--ac2));border-color:rgba(255,255,255,.4);box-shadow:0 6px 20px rgba(0,0,0,.25)}"
++"button.row{font:inherit;text-align:left;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}"
++".ic{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.2)}.ic svg{width:20px;height:20px}"
++".t{flex:1;min-width:0}.t b{display:block;font-size:15px;line-height:20px;font-weight:700}.t span{display:block;font-size:12.5px;line-height:17px;color:rgba(255,255,255,.8);margin-top:2px;overflow-wrap:anywhere}"
++"#iban .t b{font-size:clamp(12px,3.9vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++".chev{flex:none;width:20px;height:20px;opacity:.75}.foot{text-align:center;color:rgba(255,255,255,.7);font-size:12px;line-height:16px;margin:20px 0 0}"
++"a:focus-visible{outline:3px solid #fff;outline-offset:3px}"
++".i-wa{background:#00d049}.i-ph{background:linear-gradient(135deg,#03bb3d,#009f39)}.i-ig{background:radial-gradient(circle at 30% 107%,#fff489 0,#fff489 5%,#ff473d 45%,#ea00a3 60%,#0a5bf4 90%)}.i-web{background:linear-gradient(135deg,#338ffe,#065be8)}.i-mail{background:linear-gradient(135deg,#ff6c36,#e83205)}.i-fb{background:linear-gradient(135deg,#2486ff,#0c60e8)}.i-iban{background:linear-gradient(135deg,#ffbb00,#ef9200)}";
+var SC1='(function(){var b=document.getElementById("addContact");if(!b)return;var v=__V__;b.addEventListener("click",function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(ios){window.location.href="data:text/vcard;charset=utf-8,"+encodeURIComponent(v);return}var blob=new Blob([v],{type:"text/vcard;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="kisi.vcf";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},1500)})})();';
+var SC2='(function(){var b=document.getElementById("iban"),s=document.getElementById("ibanSub"),t;if(!b||!s)return;var orig=s.textContent;function fb(v){var a=document.createElement("textarea");a.value=v;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,v.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);return ok}function done(ok){s.textContent=ok?"IBAN kopyalandı":"Kopyalanamadı, elle seçin";clearTimeout(t);t=setTimeout(function(){s.textContent=orig},2000)}b.addEventListener("click",function(){var v=b.getAttribute("data-iban");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){done(true)},function(){done(fb(v))})}else{done(fb(v))}})})();';
+function js(s){return s.replace(/</g,"\\u003c")}
+function build(d){
+ var R=d.rows.filter(function(r){return r.on}),has=function(id){return R.some(function(r){return r.id===id})};
+ var h='<!DOCTYPE html>\n<html lang="tr"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>'+esc(d.title)+'</title>\n<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">\n<style>:root{--bg1:'+d.c.bg1+';--bg2:'+d.c.bg2+';--ac1:'+d.c.ac1+';--ac2:'+d.c.ac2+'}'+CSS+'</style></head><body>';
+ h+='<header class="top'+(d.logo?'':' nl')+'">'+(d.logo?'<img class="logo" src="'+esc(d.logo)+'" alt="Logo">':'')+'</header><main class="rest"><div class="wrap">';
+ h+='<h1>'+esc(d.name)+'</h1><p class="sub">'+esc(d.sub)+'</p><div class="bar"></div><div class="icons">';
+ ["ig","ph","web"].forEach(function(id){var r=R.filter(function(x){return x.id===id})[0];if(r)h+='<a href="'+esc(href(r))+'" aria-label="'+esc(r.title)+'">'+ic(id,"currentColor",18)+'</a>'});
+ h+='<button type="button" id="addContact" aria-label="Kişi olarak ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.5-3.6 3.2-5.6 6.500-5.6 1.500 0 2.800.4 3.800 1.100"/><path d="M18 14v6M15 17h6"/></svg></button></div><div class="list">';
+ R.forEach(function(r){
+  var inner='<span class="ic '+IC[r.id]+'">'+ic(r.id,"#fff",20)+'</span><span class="t"><b>'+esc(r.title)+'</b><span'+(r.id==="iban"?' id="ibanSub"':'')+'>'+esc(r.sub)+'</span></span>';
+  if(r.id==="iban")h+='<button type="button" class="row" id="iban" data-iban="'+esc(r.val.replace(/\s/g,""))+'" aria-label="IBAN kopyala">'+inner+COPYI+'</button>';
+  else h+='<a class="row'+(r.id==="wa"?' main':'')+'" href="'+esc(href(r))+'">'+inner+CHEV+'</a>'});
+ h+='</div><p class="foot">'+esc(d.footer)+'</p></div></main>';
+ var ph=R.filter(function(x){return x.id==="ph"})[0]||R.filter(function(x){return x.id==="wa"})[0];
+ var L=["BEGIN:VCARD","VERSION:3.0","N:"+(d.vName.split(" ").slice(-1)[0]||"")+";"+d.vName.split(" ").slice(0,-1).join(" ")+";;;","FN:"+d.vName,"ORG:"+d.vOrg];
+ if(ph)L.push("TEL;TYPE=CELL,VOICE:"+intl(ph.val));
+ R.forEach(function(r){if(r.id==="mail")L.push("EMAIL;TYPE=INTERNET:"+r.val);if(r.id==="web"||r.id==="ig"||r.id==="fb")L.push("URL:"+href(r))});L.push("END:VCARD");
+ var E='</'+'script>';
+ h+='<script>'+SC1.replace("__V__",js(JSON.stringify(L.join("\r\n"))))+E;
+ if(has("iban"))h+='<script>'+SC2+E;
+ h+='<script type="application/json" id="cfg">'+js(JSON.stringify(d))+E+'</body></html>';
+ return h}
+/* ---- form ---- */
+function gp(p){return p.split(".").reduce(function(o,k){return o[k]},S)}
+function sp(p,v){var a=p.split("."),l=a.pop();a.reduce(function(o,k){return o[k]},S)[l]=v}
+function fld(lbl,p,ta){return'<label>'+lbl+'</label>'+(ta?'<textarea data-k="'+p+'"></textarea>':'<input type="text" data-k="'+p+'">')}
+document.getElementById("g").innerHTML=fld("Sayfa başlığı (sekme adı)","title")+fld("Ana başlık","name")+fld("Alt başlık","sub")+fld("Alt yazı","footer")+'<div class="row2"><div>'+fld("Rehber: ad soyad","vName")+'</div><div>'+fld("Rehber: firma","vOrg")+'</div></div>';
+var CN={bg1:"Üst arka plan",bg2:"Alt arka plan",ac1:"Vurgu rengi 1",ac2:"Vurgu rengi 2"};
+document.getElementById("cols").innerHTML=Object.keys(CN).map(function(k){return'<div><input type="color" data-k="c.'+k+'">'+CN[k]+'</div>'}).join("");
+var rh="";S.rows.forEach(function(r,i){var b="rows."+i+".";rh+='<div class="card"><div class="rh"><input type="checkbox" data-c="'+b+'on" aria-label="Göster"><span>'+LBL[r.id][0]+'</span></div>'+fld("Başlık",b+"title")+fld("Alt yazı",b+"sub")+fld(LBL[r.id][1],b+"val")+(r.id==="wa"?fld("Hazır mesaj",b+"msg",1):"")+'</div>'});
+document.getElementById("rows").innerHTML=rh;
+function fill(){document.querySelectorAll("[data-k]").forEach(function(e){e.value=gp(e.dataset.k)||""});document.querySelectorAll("[data-c]").forEach(function(e){e.checked=!!gp(e.dataset.c)})}
+var tm;function upd(){clearTimeout(tm);tm=setTimeout(function(){document.getElementById("pv").srcdoc=build(S)},150)}
+document.addEventListener("input",function(e){var t=e.target;if(t.dataset&&t.dataset.k){sp(t.dataset.k,t.value);upd()}});
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.c){sp(t.dataset.c,t.checked?1:0);upd()}});
+document.getElementById("logo").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var w=Math.min(900,im.width),c=document.createElement("canvas");c.width=w;c.height=Math.round(im.height*w/im.width);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.logo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(u);upd()};im.src=u});
+document.getElementById("noLogo").onclick=function(){S.logo="";upd()};
+/* ---- import ---- */
+function imp(src){
+ var m=src.match(/<script[^>]*id="cfg"[^>]*>([\s\S]*?)<\/script>/);
+ if(m){try{var d=JSON.parse(m[1]);S=Object.assign(DEF(),d);return"Ayarlar eksiksiz yüklendi."}catch(e){}}
+ var doc=new DOMParser().parseFromString(src,"text/html"),n=0,q=function(s){return doc.querySelector(s)};
+ if(!q(".row")&&!q("h1"))throw 0;
+ var base=DEF();base.rows.forEach(function(r){r.on=0});
+ if(doc.title)base.title=doc.title;if(q("h1"))base.name=q("h1").textContent.trim();if(q(".sub"))base.sub=q(".sub").textContent.trim();
+ if(q(".foot"))base.footer=q(".foot").textContent.trim();var lg=q("img.logo");base.logo=lg?lg.getAttribute("src"):"";
+ var fn=src.match(/FN:([^"\\\r\n]+)/),og=src.match(/ORG:([^"\\\r\n]+)/);if(fn)base.vName=fn[1];if(og)base.vOrg=og[1];
+ doc.querySelectorAll(".row").forEach(function(el){
+  var h=el.getAttribute("href")||"",id=el.id==="iban"?"iban":/wa\.me/.test(h)?"wa":/^tel:/.test(h)?"ph":/instagram\.com/.test(h)?"ig":/facebook\.com|fb\.com/.test(h)?"fb":/^mailto:/.test(h)?"mail":"web";
+  var r=base.rows.filter(function(x){return x.id===id})[0];if(!r)return;r.on=1;n++;
+  var b=el.querySelector(".t b"),s=el.querySelector(".t span");if(b)r.title=b.textContent.trim();if(s&&id!=="iban")r.sub=s.textContent.trim();
+  if(id==="iban"){r.val=el.getAttribute("data-iban")||"";r.sub=r.val.replace(/(.{4})/g,"$1 ").trim()}
+  else if(id==="wa"){var u=h.match(/wa\.me\/(\d+)/);if(u)r.val=u[1];var t=h.match(/text=([^&]*)/);if(t)try{r.msg=decodeURIComponent(t[1])}catch(e){}}
+  else if(id==="ph")r.val=h.replace("tel:","");else if(id==="mail")r.val=h.replace("mailto:","");
+  else if(id==="ig")r.val=h.replace(/^https?:\/\/(www\.)?instagram\.com\//,"").replace(/\/$/,"");
+  else r.val=h});
+ var cc=src.match(/\.bar\{background:(rgb\([^)]*\))/g);
+ S=base;return n+" bağlantı satırı okundu (eski dosyada renkler okunamaz; renkleri aşağıdan ayarla)."}
+function doImp(src){var m=document.getElementById("impMsg");try{m.textContent=imp(src);fill();upd()}catch(e){m.textContent="Bu HTML tanınamadı. Bu araçla dışa aktarılmış veya v5 yapısında bir dosya olmalı."}}
+/* ---- export ---- */
+var ex=document.getElementById("exMsg"),code=document.getElementById("code");
+function cur(){return build(S)}
+document.getElementById("show").onclick=function(){code.value=cur();code.style.display=code.style.display==="none"?"block":"none"};
+document.getElementById("cp").onclick=function(){var v=cur();code.value=v;function fb(){code.style.display="block";code.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}ex.textContent=ok?"Kod kopyalandı.":"Otomatik kopyalanamadı; kutudaki kodu seçip kopyala."}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(function(){ex.textContent="Kod kopyalandı."},fb);else fb()};
+document.getElementById("dl").onclick=async function(){var v=cur(),name=(S.name||"kartvizit").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"kartvizit";
+ try{var d=window.claude&&await window.claude.use("downloads");if(d){await d.save({filename:name+".html",data:v});ex.textContent="Dosya hazır.";return}}catch(e){if(e&&e.code==="cancelled")return}
+ try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"text/html"}));a.download=name+".html";document.body.appendChild(a);a.click();a.remove();ex.textContent="İndirme başlatıldı. Olmazsa \"Kodu kopyala\" kullan."}catch(e){ex.textContent="İndirilemedi; \"Kodu kopyala\" kullan."}};
+/* tabs */
+function tab(n){["1","2"].forEach(function(i){document.getElementById("p"+i).classList.toggle("on",i==n);document.getElementById("t"+i).classList.toggle("on",i==n)})}
+document.getElementById("t1").onclick=function(){tab(1)};document.getElementById("t2").onclick=function(){tab(2)};
+fill();upd();
+</script></body></html>

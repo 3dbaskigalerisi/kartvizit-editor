@@ -35,20 +35,27 @@ input::placeholder,textarea::placeholder{color:var(--mu);opacity:.6}.chk{display
 iframe{width:100%;max-width:390px;height:720px;border:8px solid #222;border-radius:28px;background:#000}
 .logo-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lb{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0;text-align:center;font-size:15px}.btn.sm{padding:6px 14px;font-size:13px}
 .ipv{width:44px;height:44px;object-fit:contain;border-radius:10px;border:1px solid var(--bd)}
+.acc{padding:0;overflow:hidden}
+.acc>summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);-webkit-tap-highlight-color:transparent}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 3px 10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.acc[open]>summary{color:var(--tx)}.acc[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.acc-b{padding:0 14px 14px}.acc-b .card{background:var(--bg);margin-bottom:10px}
 </style></head><body><div class="app">
 <h1>Dijital Kartvizit Editörü</h1>
 <div class="tabs"><button id="t1" class="on" type="button">Düzenle</button><button id="t2" type="button">Önizleme</button></div>
 <div class="grid">
 <div class="pane on" id="p1">
- <div class="card"><h2>Tema</h2><div class="logo-t"><button type="button" class="btn lb" data-theme="1">Tema 1 · Klasik</button><button type="button" class="btn lb" data-theme="2">Tema 2 · Oval</button></div></div>
- <div class="card"><h2>Genel</h2>
+ <details class="card acc"><summary>Tema</summary><div class="acc-b"><div class="logo-t"><button type="button" class="btn lb" data-theme="1">Tema 1 · Klasik</button><button type="button" class="btn lb" data-theme="2">Tema 2 · Oval</button></div></div></details>
+ <details class="card acc" open><summary>Genel</summary><div class="acc-b">
   <div id="g"></div>
   <label>Logo (üstte görünür, boş bırakılabilir)</label>
   <div class="logo-t"><label class="btn p lb" for="logo">Dosyayı seç</label><input id="logo" type="file" accept="image/*" hidden><button class="btn lb" id="noLogo" type="button">Logoyu kaldır</button></div><div class="msg" id="logoMsg"></div>
- </div>
- <div class="card"><h2>Renkler</h2><div class="colors" id="cols"></div></div>
- <div id="rows"></div><div id="links"></div><div id="ibans"></div>
- <div class="card"><h2>QR Kod</h2>
+ </div></div></details>
+ <details class="card acc"><summary>Renkler</summary><div class="acc-b"><div class="colors" id="cols"></div></div></details>
+ <div id="rows"></div><details class="card acc"><summary>Özel linkler</summary><div class="acc-b"><div id="links"></div></div></details>
+ <details class="card acc"><summary>IBAN / Banka</summary><div class="acc-b"><div id="ibans"></div></div></details>
+ <details class="card acc"><summary>QR Kod</summary><div class="acc-b">
   <label>Sayfanın yayın adresi (ör. https://kullanici.github.io/kartvizit/)</label>
   <input type="text" id="qrUrl" placeholder="https://">
   <div class="chk"><label class="ck"><input type="checkbox" id="qrLogoOn"><span>Ortaya logo koy<​/span></label></div>
@@ -56,16 +63,16 @@ iframe{width:100%;max-width:390px;height:720px;border:8px solid #222;border-radi
   <div style="display:flex;justify-content:center;margin:12px 0"><canvas id="qrCv" width="260" height="260" style="width:260px;height:260px;border-radius:10px;border:1px solid var(--bd);background:#fff"></canvas></div>
   <div class="btns"><button class="btn p" id="qrPng" type="button">PNG indir</button><button class="btn" id="qrSvg" type="button">SVG indir</button></div>
   <div class="msg" id="qrMsg">Adresi yazınca QR kod burada görünür. Basmadan önce adresi kesinleştir, QR kod adresi saklar.</div>
- </div>
- <div class="card"><h2>Dışa aktar</h2>
+ </div></div></details>
+ <details class="card acc"><summary>Dışa aktar</summary><div class="acc-b">
   <div class="btns"><button class="btn p" id="dl" type="button">HTML indir</button><button class="btn" id="cp" type="button">Kodu kopyala</button><button class="btn" id="show" type="button">Kodu göster</button></div>
   <div class="msg" id="exMsg"></div>
-  <textarea id="code" readonly style="display:none;min-height:180px;margin-top:8px;font:12px monospace"></textarea></div>
+  <textarea id="code" readonly style="display:none;min-height:180px;margin-top:8px;font:12px monospace"></textarea></div></div></details>
 </div>
 <div class="pane" id="p2"><div class="pv"><iframe id="pv" title="Önizleme"></iframe></div></div>
 </div></div>
 <script>
-var DEF=function(){return{theme:1,title:"3D Baskı Galerisi – Serhat Yazıcı",name:"3D Baskı Galerisi",sub:"SERHAT YAZICI",logo:"",logoH:"180",footer:"3D Baskı Galerisi® · Tüm hakları saklıdır.",vName:"Serhat Yazıcı",vOrg:"3D Baskı Galerisi",
+var DEF=function(){return{theme:1,title:"3D Baskı Galerisi – Serhat Yazıcı",name:"3D Baskı Galerisi",sub:"SERHAT YAZICI",logo:"",logoH:"",footer:"3D Baskı Galerisi® · Tüm hakları saklıdır.",vName:"Serhat Yazıcı",vOrg:"3D Baskı Galerisi",
 c:{bg1:"#0051d5",bg2:"#001a53",ac1:"#fe8902",ac2:"#f24f01"},
 rows:[
 {id:"wa",big:1,ico:0,title:"WhatsApp ile Sipariş",sub:"Hızlı teklif ve iletişim",val:"905434687256",msg:"Merhaba, 3D Baskı Galerisi sayfanızdan ulaşıyorum. Sipariş vermek istiyorum, bilgi alabilir miyim?"},
@@ -126,7 +133,7 @@ var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor
 var COPYI='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V6a2 2 0 0 1 2-2h8"/></svg>';
 var CSS="*{box-sizing:border-box}html{background:var(--bg2)}body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Manrope,system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background:#000}"
 +".top{position:relative;z-index:1;background:#000;padding:env(safe-area-inset-top,0px) 18px 30px;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.top.nl{padding-bottom:36px}"
-+".logo{display:block;width:100%;max-width:444px;height:auto;object-fit:contain;margin:0 auto}"
++".top:not(.nl){padding-left:0;padding-right:0}.logo{display:block;width:100%;max-width:480px;height:auto;margin:0 auto}"
 +".rest{flex:1;position:relative;margin-top:-36px;padding-top:36px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background-color:var(--bg2);background-repeat:no-repeat;background-image:linear-gradient(180deg,#000 0,var(--bg1) 132px,var(--bg1) 190px,var(--bg2) 670px)}"
 +".wrap{max-width:480px;margin:0 auto;padding:24px 18px 0}"
 +"h1{font-family:Montserrat,Manrope,sans-serif;font-weight:700;font-size:24px;line-height:30px;letter-spacing:.04em;text-align:center;margin:0}"
@@ -155,9 +162,9 @@ function linkIc(l){return l.img?'<span class="ic cim"><img src="'+esc(l.img)+'" 
 function linkHref(v){v=String(v||"").trim();return/^(https?:|mailto:|tel:|sms:)/i.test(v)?v:"https://"+v}
 function js(s){return s.replace(/</g,"\\u003c")}
 function build(d,pre){
- var A=d.rows.filter(function(r){return r.big||r.ico}),R=d.rows.filter(function(r){return r.big}),TI=["wa","ig","tt","th","yt","ph","web","fb","mail"].map(function(id){return d.rows.filter(function(x){return x.id===id&&x.ico})[0]}).filter(Boolean),lh=Math.max(60,Math.min(500,parseInt(d.logoH,10)||180)),IB=(d.ibans||[]).filter(function(b){return b.on&&String(b.val||"").replace(/\s/g,"")});
+ var A=d.rows.filter(function(r){return r.big||r.ico}),R=d.rows.filter(function(r){return r.big}),TI=["wa","ig","tt","th","yt","ph","web","fb","mail"].map(function(id){return d.rows.filter(function(x){return x.id===id&&x.ico})[0]}).filter(Boolean),lh=(parseInt(d.logoH,10)>0)?Math.max(60,Math.min(800,parseInt(d.logoH,10))):0,IB=(d.ibans||[]).filter(function(b){return b.on&&String(b.val||"").replace(/\s/g,"")});
  var h='<!DOCTYPE html>\n<html lang="tr"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>'+esc(d.title)+'</title>\n<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">\n<style>:root{--bg1:'+d.c.bg1+';--bg2:'+d.c.bg2+';--ac1:'+d.c.ac1+';--ac2:'+d.c.ac2+'}'+CSS+(d.theme==2?CSS2:'')+'</style></head><body'+(d.theme==2?' class="th2"':'')+'>';
- h+='<header class="top'+(d.logo?'':' nl')+'">'+(d.logo?'<img class="logo" src="'+esc(d.logo)+'" alt="Logo" style="height:'+lh+'px">':'')+'</header><main class="rest"><div class="wrap">';
+ h+='<header class="top'+(d.logo?'':' nl')+'">'+(d.logo?'<img class="logo" src="'+esc(d.logo)+'" alt="Logo"'+(lh?' style="width:auto;max-width:100%;max-height:'+lh+'px"':'')+'>':'')+'</header><main class="rest"><div class="wrap">';
  h+='<h1>'+esc(d.name)+'</h1><p class="sub">'+esc(d.sub)+'</p><div class="bar"></div><div class="icons">';
  TI.forEach(function(r){h+='<a href="'+esc(href(r))+'" aria-label="'+esc(r.title)+'">'+ic(r.id,"currentColor",18)+'</a>'});
  h+='<button type="button" id="addContact" aria-label="Kişi olarak ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.5-3.6 3.2-5.6 6.500-5.6 1.500 0 2.800.4 3.800 1.100"/><path d="M18 14v6M15 17h6"/></svg></button></div><div class="list">';
@@ -181,10 +188,10 @@ function build(d,pre){
 function gp(p){return p.split(".").reduce(function(o,k){return o[k]},S)}
 function sp(p,v){var a=p.split("."),l=a.pop();a.reduce(function(o,k){return o[k]},S)[l]=v}
 function fld(lbl,p,ta,h){var a=' data-k="'+p+'"'+(h?' data-h="'+esc(h)+'"':'');return'<label>'+lbl+'</label>'+(ta?'<textarea'+a+'></textarea>':'<input type="text"'+a+'>')}
-document.getElementById("g").innerHTML=fld("Sayfa başlığı (sekme adı)","title")+fld("Ana başlık","name")+fld("Alt başlık","sub")+fld("Alt yazı","footer")+'<div class="row2"><div>'+fld("Rehber: ad soyad","vName")+'</div><div>'+fld("Rehber: firma","vOrg")+'</div></div>'+fld("Logo yüksekliği (piksel, ör. 180)","logoH");
+document.getElementById("g").innerHTML=fld("Sayfa başlığı (sekme adı)","title")+fld("Ana başlık","name")+fld("Alt başlık","sub")+fld("Alt yazı","footer")+'<div class="row2"><div>'+fld("Rehber: ad soyad","vName")+'</div><div>'+fld("Rehber: firma","vOrg")+'</div></div>'+fld("Logo azami yüksekliği (piksel, boş bırakırsan ekrana tam oturur)","logoH");
 var CN={bg1:"Üst arka plan",bg2:"Alt arka plan",ac1:"Vurgu rengi 1",ac2:"Vurgu rengi 2"};
 document.getElementById("cols").innerHTML=Object.keys(CN).map(function(k){return'<div><input type="color" data-k="c.'+k+'">'+CN[k]+'</div>'}).join("");
-var rh="";S.rows.forEach(function(r,i){var b="rows."+i+".";rh+='<div class="card"><div class="rh"><span>'+LBL[r.id][0]+'</span></div><div class="chk"><label class="ck"><input type="checkbox" data-c="'+b+'big"><span>Büyük buton</span></label>'+(r.id==="iban"?"":'<label class="ck"><input type="checkbox" data-c="'+b+'ico"><span>Küçük simge</span></label>')+'</div>'+fld("Başlık",b+"title")+fld("Alt yazı",b+"sub")+fld(LBL[r.id][1],b+"val",0,LBL[r.id][2])+(r.id==="wa"?fld("Hazır mesaj",b+"msg",1):"")+'</div>'});
+var rh="";S.rows.forEach(function(r,i){var b="rows."+i+".";rh+='<details class="card acc"><summary>'+LBL[r.id][0]+'</summary><div class="acc-b"><div class="chk"><label class="ck"><input type="checkbox" data-c="'+b+'big"><span>Büyük buton</span></label>'+(r.id==="iban"?"":'<label class="ck"><input type="checkbox" data-c="'+b+'ico"><span>Küçük simge</span></label>')+'</div>'+fld("Başlık",b+"title")+fld("Alt yazı",b+"sub")+fld(LBL[r.id][1],b+"val",0,LBL[r.id][2])+(r.id==="wa"?fld("Hazır mesaj",b+"msg",1):"")+'</div></details>'});
 document.getElementById("rows").innerHTML=rh;
 function renderLinks(){var o='';(S.links||[]).forEach(function(l,i){var p="links."+i+".";
  o+='<div class="card"><div class="rh"><span>Özel link '+(i+1)+'</span><button type="button" class="btn sm" data-lrm="'+i+'" style="margin-left:auto">Sil</button></div><div class="chk"><label class="ck"><input type="checkbox" data-c="'+p+'on"><span>Göster</span></label></div>'+fld("Başlık",p+"title",0,"ör. Online Mağaza")+fld("Alt yazı",p+"sub",0,"ör. Ürünlerimizi inceleyin")+fld("Bağlantı",p+"val",0,"https://")
@@ -215,13 +222,13 @@ function scaleImg(im,mw,mh){var iw=im.naturalWidth||im.width||mw,ih=im.naturalHe
  function step(nw,nh){var c=document.createElement("canvas");c.width=nw;c.height=nh;var x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(src,0,0,nw,nh);src=c;w=nw;h=nh;return c}
  while(w>tw*2&&h>th*2)step(Math.round(w/2),Math.round(h/2));return step(tw,th)}
 function hasAlpha(c){var d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;for(var i=3;i<d.length;i+=4)if(d[i]<255)return true;return false}
-function encodeLogo(c){var w=c.toDataURL("image/webp",.95);if(w.indexOf("data:image/webp")===0)return w;return hasAlpha(c)?c.toDataURL("image/png"):c.toDataURL("image/jpeg",.95)}
+function encodeLogo(c){var w=c.toDataURL("image/webp",.98);if(w.indexOf("data:image/webp")===0)return w;return hasAlpha(c)?c.toDataURL("image/png"):c.toDataURL("image/jpeg",.98)}
 document.getElementById("logo").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
  document.getElementById("logoMsg").textContent="";
  loadImg(f,function(im,raw){function done(v){S.logo=v;upd();qrUpdate()}
   /* Uygun boyuttaki dosya hiç yeniden sıkıştırılmadan, olduğu gibi kullanılır. */
   if(/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(f.type)&&f.size<=1048576&&Math.max(im.naturalWidth,im.naturalHeight)<=2400){done(raw);return}
-  done(encodeLogo(scaleImg(im,1800,1800)))})});
+  done(encodeLogo(scaleImg(im,2400,2400)))})});
 document.getElementById("noLogo").onclick=function(){S.logo="";upd();qrUpdate()};
 /* ---- import ---- */
 function norm(d){d.rows.forEach(function(r){if(r.big===undefined){r.big=r.on?1:0;r.ico=(r.on&&/^(ig|ph|web)$/.test(r.id))?1:0}delete r.on});return d}

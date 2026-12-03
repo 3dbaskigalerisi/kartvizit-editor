@@ -392,4 +392,47 @@ document.getElementById("qrSvg").onclick=function(){var G=qrMatrix(),m=document.
 function tab(n){["1","2"].forEach(function(i){document.getElementById("p"+i).classList.toggle("on",i==n);document.getElementById("t"+i).classList.toggle("on",i==n)})}
 document.getElementById("t1").onclick=function(){tab(1)};document.getElementById("t2").onclick=function(){tab(2)};
 renderLinks();renderIbans();fill();upd();
-</script></body></html>
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyD-OR9MLH0n1b0duh-LM-BeeSftVCMGxaE",
+  authDomain: "kartvizit-editor.firebaseapp.com",
+  projectId: "kartvizit-editor",
+  storageBucket: "kartvizit-editor.firebasestorage.app",
+  messagingSenderId: "423416333353",
+  appId: "1:423416333353:web:dbc73896cfcd9c50c00838"
+});
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.googleIleGir = () => signInWithPopup(auth, new GoogleAuthProvider());
+window.epostaIleGir = (e, s) => signInWithEmailAndPassword(auth, e, s);
+window.kayitOl = (e, s) => createUserWithEmailAndPassword(auth, e, s);
+window.cikisYap = () => signOut(auth);
+
+window.kartKaydet = async (tasarim) => {
+  const u = auth.currentUser;
+  if (!u) return alert("Önce giriş yap");
+  await addDoc(collection(db, "users", u.uid, "cards"), {
+    tasarim: JSON.stringify(tasarim),
+    tarih: serverTimestamp()
+  });
+};
+
+window.kartlariGetir = async () => {
+  const u = auth.currentUser;
+  if (!u) return [];
+  const snap = await getDocs(collection(db, "users", u.uid, "cards"));
+  return snap.docs.map(d => ({ id: d.id, ...d.data(), tasarim: JSON.parse(d.data().tasarim) }));
+};
+
+onAuthStateChanged(auth, (user) => {
+  console.log(user ? "Giriş yapıldı: " + user.email : "Çıkış yapıldı");
+});
+</script>
+</body></html>

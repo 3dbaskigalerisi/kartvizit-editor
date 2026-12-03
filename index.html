@@ -435,15 +435,34 @@ onAuthStateChanged(auth, (user) => {
   console.log(user ? "Giriş yapıldı: " + user.email : "Çıkış yapıldı");
 });
 </script>
-<div id="girisPerdesi" style="position:fixed;inset:0;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif;padding:20px;text-align:center">
-  <h2 style="margin:0 0 8px">Kartvizit Editörü</h2>
-  <p style="margin:0 0 20px;opacity:.7">Devam etmek için giriş yapın</p>
-  <button id="googleGirisBtn" style="padding:12px 24px;font-size:16px;border:0;border-radius:8px;background:#fff;color:#111;cursor:pointer">Google ile giriş yap</button>
-  <p id="girisHata" style="color:#ff6b6b;margin-top:16px"></p>
+<style>
+#girisPerdesi{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 20% 15%,#3b4cca 0,transparent 45%),radial-gradient(circle at 85% 85%,#8e44ad 0,transparent 45%),#0f1020}
+#girisKart{width:100%;max-width:360px;background:rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:36px 28px;text-align:center;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#girisIkon{width:64px;height:64px;margin:0 auto 20px;border-radius:18px;background:linear-gradient(135deg,#5b6cff,#b266ff);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 24px rgba(91,108,255,.5)}
+#girisKart h2{margin:0 0 8px;font-size:24px;font-weight:700}
+#girisKart p.alt{margin:0 0 28px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.7)}
+#googleGirisBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 16px;font-size:16px;font-weight:600;color:#1f1f1f;background:#fff;border:0;border-radius:14px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#googleGirisBtn:active{transform:scale(.97)}
+#girisNot{margin:20px 0 0;font-size:12px;color:rgba(255,255,255,.5)}
+#girisHata{min-height:18px;margin:14px 0 0;font-size:13px;color:#ff8a8a}
+#cikisBtn{display:none;position:fixed;top:12px;right:12px;z-index:99998;padding:8px 16px;border:0;border-radius:999px;background:rgba(30,30,40,.85);color:#fff;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+</style>
+
+<div id="girisPerdesi">
+  <div id="girisKart">
+    <div id="girisIkon">💼</div>
+    <h2>Kartvizit Editörü</h2>
+    <p class="alt">Kartvizitlerini tasarlamak için hesabınla giriş yap.</p>
+    <button id="googleGirisBtn">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Google ile devam et
+    </button>
+    <p id="girisHata"></p>
+    <p id="girisNot">Giriş yaparak kartvizitlerin hesabına bağlanır.</p>
+  </div>
 </div>
 
-<button id="cikisBtn" style="display:none;position:fixed;top:10px;right:10px;z-index:99998;padding:8px 14px;border:0;border-radius:6px;background:#333;color:#fff;cursor:pointer">Çıkış</button>
-
+<button id="cikisBtn">Çıkış</button>
 <script type="module">
 import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";

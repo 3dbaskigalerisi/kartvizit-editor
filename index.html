@@ -486,4 +486,184 @@ onAuthStateChanged(auth, (user) => {
   cikis.style.display = user ? "block" : "none";
 });
 </script>
+<style>
+#kkBar{display:none;position:fixed;top:12px;left:12px;z-index:99998;gap:8px}
+#kkBar button{padding:8px 16px;border:0;border-radius:999px;background:rgba(30,30,40,.85);color:#fff;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#kkMsg{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100001;background:#111;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#kkListe{display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px}
+#kkKutu{width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#1a1f33;color:#fff;border-radius:18px;padding:18px;font-family:system-ui,sans-serif}
+#kkKutu h3{margin:0 0 12px;font-size:17px}
+.kkSatir{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.kkSatir div{flex:1;min-width:0}
+.kkSatir b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kkSatir small{opacity:.6;font-size:12px}
+.kkSatir button,#kkKutu .kkAlt button{padding:7px 12px;border:0;border-radius:10px;background:#2d3454;color:#fff;font-size:13px;cursor:pointer}
+.kkSatir button.ac{background:#e8661a}
+#kkKutu .kkAlt{display:flex;gap:8px;margin-top:14px}
+</style>
+
+<div id="kkBar">
+  <button id="kkKaydet">Kaydet</button>
+  <button id="kkKayitlar">Kayıtlarım</button>
+</div>
+<div id="kkMsg"></div>
+<div id="kkListe"><div id="kkKutu">
+  <h3>Kayıtlı kartvizitlerim</h3>
+  <div id="kkIcerik"></div>
+  <div class="kkAlt">
+    <button id="kkYeniKayit">Yeni olarak kaydet</button>
+    <button id="kkYeniBos">Boş kartvizit</button>
+    <button id="kkKapat">Kapat</button>
+  </div>
+</div></div>
+
+<script type="module">
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const auth = getAuth(getApp());
+const db = getFirestore(getApp());
+const $ = (id) => document.getElementById(id);
+let aktifId = null;
+
+function bildir(m) {
+  const k = $("kkMsg");
+  k.textContent = m;
+  k.style.display = "block";
+  clearTimeout(bildir.t);
+  bildir.t = setTimeout(() => (k.style.display = "none"), 2500);
+}
+
+function paket() {
+  return {
+    s: window.S,
+    qr: {
+      url: $("qrUrl").value,
+      fg: $("qrFg").value,
+      bg: $("qrBg").value,
+      logoOn: $("qrLogoOn").checked,
+      style: window.qrStyle,
+      icon: window.qrIcon
+    }
+  };
+}
+
+function yenile() {
+  renderLinks();
+  renderIbans();
+  document.querySelectorAll("[data-k]").forEach((e) => { T[e.dataset.k] = 1; });
+  fill();
+  upd();
+  qrUpdate();
+}
+
+function ac(id, veri) {
+  const p = JSON.parse(veri.tasarim);
+  const d = p.s || {};
+  const d2 = Object.assign(DEF(), d);
+  d2.rows = DEF().rows.map((r) => {
+    const o = (d.rows || []).find((x) => x.id === r.id);
+    return o ? Object.assign(r, o) : r;
+  });
+  window.S = d2;
+  const q = p.qr || {};
+  $("qrUrl").value = q.url || "";
+  $("qrFg").value = q.fg || "#000000";
+  $("qrBg").value = q.bg || "#ffffff";
+  $("qrLogoOn").checked = !!q.logoOn;
+  window.qrStyle = q.style || "klasik";
+  window.qrIcon = q.icon || "";
+  document.querySelectorAll("[data-qs]").forEach((b) => b.classList.toggle("p", b.dataset.qs === window.qrStyle));
+  yenile();
+  aktifId = id;
+  $("kkListe").style.display = "none";
+  bildir("Kartvizit açıldı");
+}
+
+function bos() {
+  window.S = DEF();
+  Object.keys(T).forEach((k) => delete T[k]);
+  $("qrUrl").value = "";
+  window.qrIcon = "";
+  yenile();
+  aktifId = null;
+  $("kkListe").style.display = "none";
+  bildir("Boş kartvizit açıldı");
+}
+
+async function kaydet(yeni) {
+  const u = auth.currentUser;
+  if (!u) return;
+  const tasarim = JSON.stringify(paket());
+  if (tasarim.length > 800000) {
+    bildir("Tasarım çok büyük. Logo veya ikonları küçült.");
+    return;
+  }
+  const veri = { ad: window.S.name || "Adsız", tasarim, tarih: serverTimestamp() };
+  try {
+    if (aktifId && !yeni) {
+      await setDoc(doc(db, "users", u.uid, "cards", aktifId), veri);
+      bildir("Kaydedildi");
+    } else {
+      const r = await addDoc(collection(db, "users", u.uid, "cards"), veri);
+      aktifId = r.id;
+      bildir("Yeni kayıt oluşturuldu");
+    }
+  } catch (e) {
+    bildir("Kaydedilemedi: " + (e.code || e.message));
+  }
+}
+
+async function listele() {
+  const u = auth.currentUser;
+  if (!u) return;
+  const ic = $("kkIcerik");
+  ic.textContent = "Yükleniyor...";
+  $("kkListe").style.display = "flex";
+  try {
+    const snap = await getDocs(query(collection(db, "users", u.uid, "cards"), orderBy("tarih", "desc")));
+    ic.textContent = "";
+    if (snap.empty) { ic.textContent = "Henüz kayıt yok."; return; }
+    snap.forEach((d) => {
+      const v = d.data();
+      const s = document.createElement("div");
+      s.className = "kkSatir";
+      const m = document.createElement("div");
+      const b = document.createElement("b");
+      b.textContent = v.ad || "Adsız";
+      const t = document.createElement("small");
+      t.textContent = v.tarih && v.tarih.toDate ? v.tarih.toDate().toLocaleString("tr-TR") : "";
+      m.append(b, t);
+      const a = document.createElement("button");
+      a.className = "ac";
+      a.textContent = "Aç";
+      a.onclick = () => ac(d.id, v);
+      const x = document.createElement("button");
+      x.textContent = "Sil";
+      x.onclick = async () => {
+        if (!confirm("Bu kayıt silinsin mi?")) return;
+        await deleteDoc(doc(db, "users", u.uid, "cards", d.id));
+        if (aktifId === d.id) aktifId = null;
+        listele();
+      };
+      s.append(m, a, x);
+      ic.appendChild(s);
+    });
+  } catch (e) {
+    ic.textContent = "Liste alınamadı: " + (e.code || e.message);
+  }
+}
+
+$("kkKaydet").onclick = () => kaydet(false);
+$("kkKayitlar").onclick = listele;
+$("kkYeniKayit").onclick = async () => { await kaydet(true); listele(); };
+$("kkYeniBos").onclick = bos;
+$("kkKapat").onclick = () => ($("kkListe").style.display = "none");
+
+onAuthStateChanged(auth, (user) => {
+  $("kkBar").style.display = user ? "flex" : "none";
+  if (!user) { aktifId = null; $("kkListe").style.display = "none"; }
+});
+</script>
 </body></html>

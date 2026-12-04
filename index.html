@@ -104,11 +104,16 @@ select:focus{outline:0;border-color:var(--ac1);box-shadow:0 0 0 3px rgba(22,163,
  </div></details>
  
  <details class="card acc" id="yayinKart"><summary>Yayın Adresi</summary><div class="acc-b">
+  <div id="kkAktif" style="margin:0 0 6px;padding:10px 12px;border-radius:12px;background:var(--tint);color:var(--ac);font-weight:650;font-size:13.5px"></div>
   <label for="kkSlug">Kısa ad (ör. ahmet)</label>
   <input type="text" id="kkSlug" placeholder="ahmet" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
   <div class="msg" id="kkSlugMsg">Kaydet'e basınca bu ada ait adres oluşur.</div>
   <a id="kkAdresLink" target="_blank" rel="noopener" style="display:none;margin-top:6px;font-weight:650;color:var(--ac);word-break:break-all"></a>
   <div class="btns"><button type="button" class="btn" id="kkKopyala" style="display:none">Adresi kopyala</button></div>
+  <label style="margin-top:18px;font-weight:700;color:var(--tx)">Kayıtlı temalarım</label>
+  <div class="msg" style="margin:0 0 4px">Yayında anahtarı açık olan tema adreste görünür. Hesapta tek tema yayında olur.</div>
+  <div id="kkIcerik"></div>
+  <div class="btns"><button type="button" class="btn p" id="kkYeniKayit">Yeni tema olarak kaydet</button><button type="button" class="btn" id="kkYeniBos">Boş tema</button></div>
  </div></details>
  
  <details class="card acc"><summary>QR Kod</summary><div class="acc-b">
@@ -644,6 +649,13 @@ onAuthStateChanged(auth, (user) => {
 .kkSatir small{opacity:.6;font-size:12px}
 .kkSatir button,#kkKutu .kkAlt button{padding:7px 12px;border:0;border-radius:10px;background:#2d3454;color:#fff;font-size:13px;cursor:pointer}
 .kkSatir button.ac{background:#e8661a}
+.sh-body #kkIcerik .kkSatir{border-top:1px solid var(--bd);padding:12px 0;gap:10px}
+.sh-body #kkIcerik .kkSatir:first-child{border-top:0}
+.sh-body #kkIcerik .kkSatir b{color:var(--tx);font-size:15px}
+.sh-body #kkIcerik .kkSatir small{color:var(--mu);opacity:1}
+.sh-body #kkIcerik .kkSatir button{background:var(--in);color:var(--tx);border:1px solid var(--bd);padding:8px 12px;border-radius:10px}
+.sh-body #kkIcerik .kkSatir button.ac{background:var(--tint2);color:var(--ac);border-color:transparent}
+.sh-body #kkIcerik{min-height:24px;color:var(--mu);font-size:13px}
 .kkSw{flex:none;position:relative;width:44px;height:26px;cursor:pointer}
 .kkSw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
 .kkSw span{position:absolute;inset:0;border-radius:13px;background:#3a4166;transition:background .2s}
@@ -657,15 +669,7 @@ onAuthStateChanged(auth, (user) => {
   <button id="kkKayitlar">Kayıtlarım</button>
 </div>
 <div id="kkMsg"></div>
-<div id="kkListe"><div id="kkKutu">
-  <h3>Kayıtlı kartvizitlerim</h3>
-  <div id="kkIcerik"></div>
-  <div class="kkAlt">
-    <button id="kkYeniKayit">Yeni olarak kaydet</button>
-    <button id="kkYeniBos">Boş kartvizit</button>
-    <button id="kkKapat">Kapat</button>
-  </div>
-</div></div>
+<div id="kkListe" style="display:none"></div>
 
 <script type="module">
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -693,6 +697,11 @@ function adres(slug) {
   return location.origin + location.pathname.replace(/[^/]*$/, "") + slug;
 }
 
+function aktifGoster() {
+  const e = $("kkAktif"); if (!e) return;
+  const ad = (window.S && window.S.name) || "Adsız";
+  e.textContent = aktifId ? "Şu an düzenlenen: " + ad + " (Kaydet bu temanın üzerine yazar)" : "Şu an düzenlenen: yeni tema (henüz kaydedilmedi)";
+}
 function slugMsg(m) { $("kkSlugMsg").textContent = m; }
 
 function adresGoster(slug) {
@@ -773,6 +782,7 @@ function ac(id, veri) {
   yenile();
   aktifId = id;
   aktifSlug = veri.slug || hesapSlug || "";
+  aktifGoster();
   $("kkSlug").value = aktifSlug;
   slugMsg("Kaydet'e basınca bu ada ait adres oluşur.");
   adresGoster(aktifSlug);
@@ -788,6 +798,7 @@ function bos() {
   yenile();
   aktifId = null;
   aktifSlug = "";
+  aktifGoster();
   $("kkSlug").value = "";
   slugMsg("Kaydet'e basınca bu ada ait adres oluşur.");
   adresGoster("");
@@ -795,7 +806,8 @@ function bos() {
   bildir("Boş kartvizit açıldı");
 }
 
-async function kaydet(yeni) {
+async function kaydet(yeni) { await kaydetIc(yeni); listele(); }
+async function kaydetIc(yeni) {
   const u = auth.currentUser;
   if (!u) return;
 
@@ -865,6 +877,7 @@ async function kaydet(yeni) {
       id = r.id;
     }
     aktifId = id;
+    aktifGoster();
   } catch (e) {
     bildir("Kaydedilemedi: " + (e.code || e.message));
     return;
@@ -897,15 +910,16 @@ async function kaydet(yeni) {
 async function listele() {
   const u = auth.currentUser;
   if (!u) return;
+  aktifGoster();
   const ic = $("kkIcerik");
   ic.textContent = "Yükleniyor...";
-  $("kkListe").style.display = "flex";
   try {
     const snap = await getDocs(query(collection(db, "users", u.uid, "cards"), orderBy("tarih", "desc")));
     ic.textContent = "";
     if (snap.empty) { ic.textContent = "Henüz kayıt yok."; return; }
     hesapSlug = "";
     snap.forEach((d) => { if (!hesapSlug && d.data().slug) hesapSlug = d.data().slug; });
+    if (hesapSlug && !$("kkSlug").value) { $("kkSlug").value = hesapSlug; slugMsg("Adres: " + adres(hesapSlug)); }
     let canliId = null;
     if (hesapSlug) {
       try {
@@ -913,6 +927,7 @@ async function listele() {
         if (pm.exists() && pm.data().uid === u.uid) canliId = pm.data().kartId;
       } catch (e) {}
     }
+    if (canliId) adresGoster(hesapSlug);
     snap.forEach((d) => {
       const v = d.data();
       const s = document.createElement("div");
@@ -952,6 +967,7 @@ async function listele() {
       cb.onchange = async () => {
         if (!hesapSlug) { cb.checked = false; bildir("Önce Yayın panelinde kısa ad yazıp Kaydet'e bas"); return; }
         cb.disabled = true;
+        if (cb.checked) document.querySelectorAll("#kkIcerik .kkSw input").forEach((o) => { if (o !== cb) o.checked = false; });
         try {
           if (cb.checked) {
             const p = JSON.parse(v.tasarim), dd = p.s || {};
@@ -971,7 +987,10 @@ async function listele() {
           listele();
         } catch (e) { cb.checked = !cb.checked; cb.disabled = false; bildir("Olmadı: " + (e.code || e.message)); }
       };
-      s.append(m, sw, a, x);
+      m.style.cursor = "pointer";
+      m.title = "Düzenlemek için dokun";
+      m.onclick = () => ac(d.id, v);
+      s.append(m, sw, x);
       ic.appendChild(s);
     });
   } catch (e) {
@@ -983,7 +1002,6 @@ $("kkKaydet").onclick = () => kaydet(false);
 $("kkKayitlar").onclick = listele;
 $("kkYeniKayit").onclick = async () => { await kaydet(true); listele(); };
 $("kkYeniBos").onclick = bos;
-$("kkKapat").onclick = () => ($("kkListe").style.display = "none");
 $("kkSlug").addEventListener("input", function () {
   const sl = slugYap(this.value);
   slugMsg(sl ? "Adres: " + adres(sl) : "Kaydet'e basınca bu ada ait adres oluşur.");
@@ -1159,7 +1177,7 @@ accs.forEach(function(a){if(used.indexOf(a)<0){var t=a.firstElementChild?a.first
 /* ---- Yayın Adresi paneli: üstteki Yayınla ile açılır ---- */
 var pubAcc=find('Yayın Adresi'),pubItem=null;
 if(pubAcc){var pb=pubAcc.querySelector('.acc-b');used.push(pubAcc);
-  pubItem={t:'Yayınla',l:'Yayın',i:'dot',a:pubAcc,hidden:true};items.push(pubItem)}
+  var ex=items.filter(function(x){return x.a===pubAcc})[0];if(ex){ex.hidden=true;ex.t='Yayınla';pubItem=ex}else{pubItem={t:'Yayınla',l:'Yayın',i:'dot',a:pubAcc,hidden:true};items.push(pubItem)}}
 
 var stage=el('div','stage'),phone=el('div','phone'),dock=el('nav','dock'),dIn=el('div','dock-in');
 dock.setAttribute('aria-label','Düzenleme kategorileri');
@@ -1183,13 +1201,12 @@ if(old)old.remove();
 var tb=el('header','tb','<button type="button" class="tb-k" id="tbSave">Kaydet</button>'+
  '<button type="button" id="tbPub"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.8" ry="9"/><path d="M3 12h18"/></svg>Yayınla</button>'+
  '<button type="button" class="tb-u" id="tbUser" aria-label="Profil"><span id="tbIni">?</span></button>');
-var pm=el('div','pm','<div class="pm-m" id="pmMail">Hesap</div><button type="button" id="pmRec">Kayıtlarım</button><button type="button" id="pmOut">Çıkış</button>');
+var pm=el('div','pm','<div class="pm-m" id="pmMail">Hesap</div><button type="button" id="pmOut">Çıkış</button>');
 pm.hidden=true;document.body.appendChild(tb);document.body.appendChild(pm);
 function clk(id){var e=document.getElementById(id);if(e)e.click()}
 document.getElementById('tbSave').onclick=function(){clk('kkKaydet')};
 document.getElementById('tbPub').onclick=function(){pm.hidden=true;if(pubItem)openSheet(items.indexOf(pubItem))};
 document.getElementById('tbUser').onclick=function(e){e.stopPropagation();pm.hidden=!pm.hidden};
-document.getElementById('pmRec').onclick=function(){pm.hidden=true;clk('kkKayitlar')};
 document.getElementById('pmOut').onclick=function(){pm.hidden=true;clk('cikisBtn')};
 document.addEventListener('click',function(e){if(!pm.hidden&&!pm.contains(e.target))pm.hidden=true});
 function usr(){var u=window.__kkUser,m=(u&&u.email)||'',av=document.getElementById('tbUser'),ini=document.getElementById('tbIni');
@@ -1210,7 +1227,7 @@ function lay(){
  phone.style.width=Math.round(LW*s)+'px';phone.style.height=Math.round(LH*s)+'px'}
 function openSheet(i){
  secs.forEach(function(s,j){s.hidden=j!==i});title.textContent=items[i].t;body.scrollTop=0;
- isOpen=true;sheet.classList.add('open');dock.setAttribute('inert','');lay()}
+ if(items[i]===pubItem)clk('kkKayitlar');isOpen=true;sheet.classList.add('open');dock.setAttribute('inert','');lay()}
 function closeSheet(){
  var a=document.activeElement;if(a&&a.blur&&sheet.contains(a))a.blur();
  isOpen=false;sheet.classList.remove('open');dock.removeAttribute('inert');lay()}

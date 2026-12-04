@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Kartvizit</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1220;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#durum{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:16px;opacity:.85}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+</style></head><body>
+<div id="durum">Yükleniyor…</div>
+<noscript>Kartviziti görmek için JavaScript gerekli.</noscript>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const db = getFirestore(initializeApp({
+  apiKey: "AIzaSyD-OR9MLH0n1b0duh-LM-BeeSftVCMGxaE",
+  authDomain: "kartvizit-editor.firebaseapp.com",
+  projectId: "kartvizit-editor",
+  storageBucket: "kartvizit-editor.firebasestorage.app",
+  messagingSenderId: "423416333353",
+  appId: "1:423416333353:web:dbc73896cfcd9c50c00838"
+}));
+
+const durum = document.getElementById("durum");
+const mesaj = (m) => { durum.textContent = m; };
+
+// Adres: .../kartvizit/<kısa-ad>
+const seg = location.pathname.split("/").filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+const n = seg.length;
+const slug = n >= 2 && seg[n - 2] === "kartvizit" ? seg[n - 1].toLowerCase() : "";
+
+(async () => {
+  if (!/^[a-z0-9-]{3,30}$/.test(slug)) { mesaj("Sayfa bulunamadı."); return; }
+  let v;
+  try {
+    const snap = await getDoc(doc(db, "kartvizitler", slug));
+    if (!snap.exists()) { mesaj("Bu kartvizit bulunamadı."); return; }
+    v = snap.data();
+  } catch (e) {
+    mesaj("Kartvizit yüklenemedi. Bağlantını kontrol edip tekrar dene.");
+    return;
+  }
+
+  const url = location.origin + location.pathname.replace(/[^/]+\/*$/, "") + slug;
+  const urlJs = JSON.stringify(url).replace(/</g, "\\u003c");
+
+  let html = String(v.html || "");
+  // Çerçeve içinde location.href "about:srcdoc" olur; paylaşım gerçek adresi kullansın
+  html = html.split('location.href.split("#")[0]').join(urlJs);
+  // iOS "Rehbere ekle": veri adresine gitme işini üst sayfa yapsın
+  html = html.split('window.location.href="data:text/vcard;charset=utf-8,"+encodeURIComponent(v);return')
+             .join('parent.postMessage({kk:"vcf",v:v},"*");return');
+  // Bağlantılar üst sayfada açılsın (tel:, mailto:, https:)
+  html = html.replace(/<head>/i, '<head><base target="_top">');
+
+  if (v.ad) document.title = String(v.ad);
+  if (/^#[0-9a-fA-F]{6}$/.test(v.bg || "")) {
+    document.documentElement.style.background = v.bg;
+    document.body.style.background = v.bg;
+  }
+
+  // Kart başkasına ait içerik: farklı bir köken gibi (sandbox) çalıştırılır, bu sitenin oturumuna erişemez.
+  const f = document.createElement("iframe");
+  f.title = String(v.ad || "Kartvizit");
+  f.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-by-user-activation");
+  f.setAttribute("allow", "clipboard-write; web-share");
+  f.srcdoc = html;
+  document.body.appendChild(f);
+  durum.style.display = "none";
+
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (e.source === f.contentWindow && d && d.kk === "vcf" && typeof d.v === "string" && d.v.length < 20000) {
+      location.href = "data:text/vcard;charset=utf-8," + encodeURIComponent(d.v);
+    }
+  });
+})();
+</script>
+</body></html>

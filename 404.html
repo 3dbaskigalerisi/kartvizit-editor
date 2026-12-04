@@ -26,10 +26,10 @@ const db = getFirestore(initializeApp({
 const durum = document.getElementById("durum");
 const mesaj = (m) => { durum.textContent = m; };
 
-// Adres: .../kartvizit/<kısa-ad>
+// Adres: .../<kısa-ad>
 const seg = location.pathname.split("/").filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
 const n = seg.length;
-const slug = n >= 2 && seg[n - 2] === "kartvizit" ? seg[n - 1].toLowerCase() : "";
+const slug = n >= 1 ? seg[n - 1].toLowerCase() : "";
 
 (async () => {
   if (!/^[a-z0-9-]{3,30}$/.test(slug)) { mesaj("Sayfa bulunamadı."); return; }
